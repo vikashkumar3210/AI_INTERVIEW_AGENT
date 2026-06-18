@@ -122,11 +122,11 @@ erDiagram
 All endpoints are prefix-routed behind `/api/v1` and verified via Zod validation middleware.
 
 ### Authentication (`/auth`)
-* `POST /register`: Registers new credentials and sends verification link token.
+* `POST /register`: Registers new credentials (auto-verifies the account immediately).
 * `POST /login`: Authenticates candidate/recruiter, issues short-lived JWT, sets secure HTTP-only refresh cookie.
 * `POST /refresh`: Rotates cookies and provides fresh access tokens.
 * `POST /logout`: Destroys active HTTP-only cookies and records blacklist markers in Redis.
-* `GET /verify-email`: Verifies a candidate or recruiter account via query token.
+* `GET /verify-email` (Deprecated): Previously verified a candidate or recruiter account via query token. Accounts are now auto-verified on creation.
 * `POST /forgot-password`: Generates reset token and triggers support notifications.
 * `POST /reset-password`: Commits new credentials to the verified token user.
 

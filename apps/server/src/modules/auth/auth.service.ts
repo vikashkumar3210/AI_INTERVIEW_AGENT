@@ -18,13 +18,11 @@ export class AuthService {
       throw ApiError.conflict('Email is already registered.');
     }
 
-    const verificationToken = crypto.randomBytes(32).toString('hex');
     const user = await this.userRepository.create({
       email,
       passwordHash, // Note: passwordHash is hashed in pre-save mongoose hook
       role,
-      isVerified: false,
-      verificationToken,
+      isVerified: true,
     });
 
     // Initialize profile based on role
@@ -36,12 +34,8 @@ export class AuthService {
 
     logger.info(`👤 User registered successfully: ${email} [Role: ${role}]`);
 
-    // In a real application, you would send an email here.
-    // For development, we log the verification token.
-    logger.debug(`📧 Verification token for ${email}: ${verificationToken}`);
-
     return {
-      message: 'Registration successful. Please verify your email to continue.',
+      message: 'Registration successful. You can now login.',
       email: user.email,
     };
   }
@@ -57,9 +51,7 @@ export class AuthService {
       throw ApiError.unauthorized('Invalid email or password.');
     }
 
-    if (!user.isVerified) {
-      throw ApiError.forbidden('Please verify your email address before logging in.');
-    }
+
 
     const payload = { userId: user._id.toString(), role: user.role };
     const accessToken = generateAccessToken(payload);

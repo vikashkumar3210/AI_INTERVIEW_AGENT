@@ -70,7 +70,7 @@ describe('AI Interview Platform API Integration Tests', () => {
       expect(res.body.message).toContain('Registration successful');
     });
 
-    it('should verify email for candidate and recruiter', async () => {
+    it('should verify email for candidate and recruiter are auto-verified', async () => {
       const candidateUser = await User.findOne({ email: 'candidate@test.com' });
       const recruiterUser = await User.findOne({ email: 'recruiter@test.com' });
 
@@ -80,13 +80,8 @@ describe('AI Interview Platform API Integration Tests', () => {
       candidateId = candidateUser!._id.toString();
       recruiterId = recruiterUser!._id.toString();
 
-      const resCand = await request(app)
-        .get(`/api/v1/auth/verify-email?token=${candidateUser!.verificationToken}`);
-      expect(resCand.status).toBe(200);
-
-      const resRec = await request(app)
-        .get(`/api/v1/auth/verify-email?token=${recruiterUser!.verificationToken}`);
-      expect(resRec.status).toBe(200);
+      expect(candidateUser!.isVerified).toBe(true);
+      expect(recruiterUser!.isVerified).toBe(true);
     });
 
     it('should login candidate and return access and refresh tokens', async () => {
